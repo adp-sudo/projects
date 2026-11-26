@@ -97,5 +97,12 @@
       "url": "https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=10146260"
     }
   ],
-  "blogs": []
+  "blogs": [
+    {
+      "id": "mwxvreua",
+      "title": "test",
+      "body": "hello!",
+      "date": "2026-11-26"
+    }
+  ]
 }
