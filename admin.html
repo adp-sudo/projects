@@ -16,6 +16,7 @@ h2{font-size:1.1rem;margin:40px 0 12px;padding-bottom:6px;border-bottom:1px soli
 label{display:block;margin:14px 0 4px;font-size:.9rem}
 input,textarea{width:100%;padding:8px 10px;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--fg);border-radius:0}
 textarea{min-height:90px;resize:vertical}
+textarea.tall{min-height:240px}
 input[type=file]{border:1px dashed var(--mute);padding:10px}
 button{font:inherit;padding:8px 16px;margin:16px 8px 0 0;color:var(--bg);background:var(--fg);border:1px solid var(--fg);cursor:pointer}
 button.ghost{color:var(--fg);background:var(--bg)}
@@ -31,51 +32,59 @@ button:disabled{opacity:.5;cursor:wait}
 </head>
 <body>
 <main>
-  <h1>Dashboard</h1>
-  <p class="mute">Changes are saved straight to your GitHub repo. The live site updates about a minute after each save.</p>
+<h1>Dashboard</h1>
+<p class="mute">Changes are saved straight to your GitHub repo. The live site updates about a minute after each save.</p>
 
-  <section id="connect">
-    <h2>Connect</h2>
-    <label for="owner">GitHub username</label><input id="owner">
-    <label for="repo">Repository name</label><input id="repo">
-    <label for="branch">Branch</label><input id="branch" value="main">
-    <label for="token">Access token</label><input id="token" type="password" autocomplete="off">
-    <p class="mute">Stored only in this browser. Use a fine-grained token limited to this one repo with Contents set to read and write.</p>
-    <button id="connectBtn">Connect</button>
-  </section>
+<section id="connect">
+<h2>Connect</h2>
+<label for="owner">GitHub username</label><input id="owner">
+<label for="repo">Repository name</label><input id="repo">
+<label for="branch">Branch</label><input id="branch" value="main">
+<label for="token">Access token</label><input id="token" type="password" autocomplete="off">
+<p class="mute">Stored only in this browser. Use a fine-grained token limited to this one repo with Contents set to read and write.</p>
+<button id="connectBtn">Connect</button>
+</section>
 
-  <div id="app" class="hidden">
-    <h2>About you</h2>
-    <label for="pName">Name</label><input id="pName">
-    <label for="pTag">One line description</label><input id="pTag">
-    <label for="pAbout">About</label><textarea id="pAbout"></textarea>
-    <label for="lnks">Links and resources (one per line, as Label | URL)</label><textarea id="lnks"></textarea>
-    <button id="saveProfile">Save</button>
+<div id="app" class="hidden">
+<h2>About you</h2>
+<label for="pName">Name</label><input id="pName">
+<label for="pTag">One line description</label><input id="pTag">
+<label for="pAbout">About</label><textarea id="pAbout"></textarea>
+<label for="lnks">Links and resources (one per line, as Label | URL)</label><textarea id="lnks"></textarea>
+<button id="saveProfile">Save</button>
 
-    <h2>In progress</h2>
-    <p class="mute">Shows in the sidebar on the site. For things you are currently building, not finished projects.</p>
-    <div id="ipList"></div>
-    <label for="ipTitle">Title</label><input id="ipTitle">
-    <label for="ipNote">Short note</label><textarea id="ipNote"></textarea>
-    <label for="ipLink">Link (optional)</label><input id="ipLink" placeholder="https://">
-    <button id="saveIp">Save</button>
-    <button id="cancelIp" class="ghost hidden">Cancel</button>
+<h2>In progress</h2>
+<p class="mute">Shows in the sidebar on the site. For things you are currently building, not finished projects.</p>
+<div id="ipList"></div>
+<label for="ipTitle">Title</label><input id="ipTitle">
+<label for="ipNote">Short note</label><textarea id="ipNote"></textarea>
+<label for="ipLink">Link (optional)</label><input id="ipLink" placeholder="https://">
+<button id="saveIp">Save</button>
+<button id="cancelIp" class="ghost hidden">Cancel</button>
 
-    <h2>Projects</h2>
-    <div id="list"></div>
+<h2>Blogs</h2>
+<p class="mute">Shows in the blog column on the site. Click a blog there to read it in full. Leave a blank line between paragraphs.</p>
+<div id="blogList"></div>
+<label for="blogTitle" id="blogFormTitle">New blog</label>
+<input id="blogTitle" placeholder="Title">
+<label for="blogBody">Text</label><textarea id="blogBody" class="tall"></textarea>
+<button id="saveBlog">Save blog</button>
+<button id="cancelBlog" class="ghost hidden">Cancel</button>
 
-    <h2 id="formTitle">Add a project</h2>
-    <label for="title">Title</label><input id="title">
-    <label for="desc">Description</label><textarea id="desc"></textarea>
-    <label for="tags">Tags (comma separated)</label><input id="tags">
-    <label for="cover">Cover image</label><input id="cover" type="file" accept="image/*">
-    <label for="media">Photos, videos, documents</label><input id="media" type="file" multiple>
-    <p class="mute">Keep files under about 50 MB. For long videos, upload to YouTube and add the link below.</p>
-    <div id="existing"></div>
-    <label for="plinks">Project links (one per line, as Label | URL)</label><textarea id="plinks"></textarea>
-    <button id="saveProject">Save project</button>
-    <button id="cancelEdit" class="ghost hidden">Cancel</button>
-  </div>
+<h2>Projects</h2>
+<div id="list"></div>
+<h2 id="formTitle">Add a project</h2>
+<label for="title">Title</label><input id="title">
+<label for="desc">Description (blank line between paragraphs)</label><textarea id="desc" class="tall"></textarea>
+<label for="tags">Tags (comma separated)</label><input id="tags">
+<label for="cover">Cover image</label><input id="cover" type="file" accept="image/*">
+<label for="media">Photos, videos, documents</label><input id="media" type="file" multiple>
+<p class="mute">Keep files under about 50 MB. For long videos, upload to YouTube and add the link below.</p>
+<div id="existing"></div>
+<label for="plinks">Project links (one per line, as Label | URL)</label><textarea id="plinks"></textarea>
+<button id="saveProject">Save project</button>
+<button id="cancelEdit" class="ghost hidden">Cancel</button>
+</div>
 </main>
 <div id="status" class="hidden"></div>
 
@@ -83,165 +92,208 @@ button:disabled{opacity:.5;cursor:wait}
 const $=id=>document.getElementById(id);
 const KEY='site_admin';
 let cfg=JSON.parse(localStorage.getItem(KEY)||'{}'),data,sha,draft=null,editing=null;
-
 // Guess repo details when opened from a github.io address
 if(!cfg.owner&&location.hostname.endsWith('.github.io')){
-  cfg.owner=location.hostname.split('.')[0];
-  cfg.repo=location.pathname.split('/')[1]||location.hostname;
+cfg.owner=location.hostname.split('.')[0];
+cfg.repo=location.pathname.split('/')[1]||location.hostname;
 }
 ['owner','repo','branch','token'].forEach(k=>{if(cfg[k])$(k).value=cfg[k]});
-
 const note=(m,keep)=>{const s=$('status');s.textContent=m;s.classList.remove('hidden');if(!keep)setTimeout(()=>s.classList.add('hidden'),3500)};
 
 // GitHub helpers
 const api=(path,opt={})=>fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${path}`+(opt.method?'':`?ref=${cfg.branch}`),
-  {...opt,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'}});
+{...opt,headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'}});
 const enc=s=>{let r='';new TextEncoder().encode(s).forEach(c=>r+=String.fromCharCode(c));return btoa(r)};
 const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 async function put(path,content,message,sha){
-  const r=await api(path,{method:'PUT',body:JSON.stringify({message,content,branch:cfg.branch,...(sha?{sha}:{})})});
-  const j=await r.json();if(!r.ok)throw new Error(j.message);return j;
+const r=await api(path,{method:'PUT',body:JSON.stringify({message,content,branch:cfg.branch,...(sha?{sha}:{})})});
+const j=await r.json();if(!r.ok)throw new Error(j.message);return j;
 }
 async function upload(file){
-  const path='assets/'+Date.now()+'-'+file.name.replace(/[^\w.\-]+/g,'_');
-  await put(path,await fileB64(file),'Add '+file.name);return path;
+const path='assets/'+Date.now()+'-'+file.name.replace(/[^\w.\-]+/g,'_');
+await put(path,await fileB64(file),'Add '+file.name);return path;
 }
 const kind=f=>f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':'file';
 async function saveData(message){
-  const j=await put('data/projects.json',enc(JSON.stringify(data,null,2)),message,sha);
-  sha=j.content.sha;
+const j=await put('data/projects.json',enc(JSON.stringify(data,null,2)),message,sha);
+sha=j.content.sha;
 }
 const parseLinks=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,...b]=l.split('|');return b.length?{label:a.trim(),url:b.join('|').trim()}:{label:l,url:l}});
 const showLinks=a=>(a||[]).map(l=>l.label+' | '+l.url).join('\n');
 
 // Connect and load
 $('connectBtn').onclick=async()=>{
-  cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()};
-  try{
-    note('Connecting...',1);
-    const r=await api('data/projects.json');
-    if(r.status===401)throw new Error('Token was rejected. Check that it is correct and has not expired.');
-    if(r.status===404){data={profile:{},links:[],projects:[],inProgress:[]};sha=null}
-    else if(!r.ok)throw new Error((await r.json()).message);
-    else{const j=await r.json();sha=j.sha;data=JSON.parse(dec(j.content));data.inProgress=data.inProgress||[]}
-    localStorage.setItem(KEY,JSON.stringify(cfg));
-    $('connect').classList.add('hidden');$('app').classList.remove('hidden');
-    $('pName').value=data.profile?.name||'';$('pTag').value=data.profile?.tagline||'';
-    $('pAbout').value=data.profile?.about||'';$('lnks').value=showLinks(data.links);
-    renderList();resetForm();renderIpList();resetIpForm();note('Connected');
-  }catch(e){note('Could not connect: '+e.message)}
+cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim(),branch:$('branch').value.trim()||'main',token:$('token').value.trim()};
+try{
+note('Connecting...',1);
+const r=await api('data/projects.json');
+if(r.status===401)throw new Error('Token was rejected. Check that it is correct and has not expired.');
+if(r.status===404){data={profile:{},links:[],projects:[],inProgress:[],blogs:[]};sha=null}
+else if(!r.ok)throw new Error((await r.json()).message);
+else{const j=await r.json();sha=j.sha;data=JSON.parse(dec(j.content));data.inProgress=data.inProgress||[];data.blogs=data.blogs||[]}
+localStorage.setItem(KEY,JSON.stringify(cfg));
+$('connect').classList.add('hidden');$('app').classList.remove('hidden');
+$('pName').value=data.profile?.name||'';$('pTag').value=data.profile?.tagline||'';
+$('pAbout').value=data.profile?.about||'';$('lnks').value=showLinks(data.links);
+renderList();resetForm();renderIpList();resetIpForm();renderBlogList();resetBlogForm();note('Connected');
+}catch(e){note('Could not connect: '+e.message)}
 };
 if(cfg.token&&cfg.owner&&cfg.repo)$('connectBtn').click();
 
 // About and links
 $('saveProfile').onclick=async()=>{
-  data.profile={name:$('pName').value,tagline:$('pTag').value,about:$('pAbout').value};
-  data.links=parseLinks($('lnks').value);
-  try{note('Saving...',1);await saveData('Update profile and links');note('Saved')}catch(e){note('Error: '+e.message)}
+data.profile={name:$('pName').value,tagline:$('pTag').value,about:$('pAbout').value};
+data.links=parseLinks($('lnks').value);
+try{note('Saving...',1);await saveData('Update profile and links');note('Saved')}catch(e){note('Error: '+e.message)}
 };
 
 // In progress
 let ipEditing=null;
 function renderIpList(){
-  const box=$('ipList');box.textContent='';
-  if(!data.inProgress.length){box.innerHTML='<p class="mute">Nothing listed.</p>';return}
-  data.inProgress.forEach((x,i)=>{
-    const row=document.createElement('div');row.className='item';
-    const t=document.createElement('span');t.textContent=x.title;
-    const b=document.createElement('span');
-    const up=(txt,fn)=>{const btn=document.createElement('button');btn.className='ghost';btn.textContent=txt;btn.onclick=fn;b.append(btn)};
-    up('Edit',()=>{ipEditing=i;fillIpForm(x)});
-    up('Delete',async()=>{
-      if(!confirm('Remove "'+x.title+'"?'))return;
-      data.inProgress.splice(i,1);
-      try{note('Saving...',1);await saveData('Remove in-progress item: '+x.title);renderIpList();note('Removed')}catch(e){note('Error: '+e.message)}
-    });
-    row.append(t,b);box.append(row);
-  });
+const box=$('ipList');box.textContent='';
+if(!data.inProgress.length){box.innerHTML='<p class="mute">Nothing listed.</p>';return}
+data.inProgress.forEach((x,i)=>{
+const row=document.createElement('div');row.className='item';
+const t=document.createElement('span');t.textContent=x.title;
+const b=document.createElement('span');
+const up=(txt,fn)=>{const btn=document.createElement('button');btn.className='ghost';btn.textContent=txt;btn.onclick=fn;b.append(btn)};
+up('Edit',()=>{ipEditing=i;fillIpForm(x)});
+up('Delete',async()=>{
+if(!confirm('Remove "'+x.title+'"?'))return;
+data.inProgress.splice(i,1);
+try{note('Saving...',1);await saveData('Remove in-progress item: '+x.title);renderIpList();note('Removed')}catch(e){note('Error: '+e.message)}
+});
+row.append(t,b);box.append(row);
+});
 }
 function resetIpForm(){
-  ipEditing=null;$('ipTitle').value='';$('ipNote').value='';$('ipLink').value='';
-  $('cancelIp').classList.add('hidden');
+ipEditing=null;$('ipTitle').value='';$('ipNote').value='';$('ipLink').value='';
+$('cancelIp').classList.add('hidden');
 }
 function fillIpForm(x){
-  $('ipTitle').value=x.title||'';$('ipNote').value=x.note||'';$('ipLink').value=x.url||'';
-  $('cancelIp').classList.remove('hidden');
+$('ipTitle').value=x.title||'';$('ipNote').value=x.note||'';$('ipLink').value=x.url||'';
+$('cancelIp').classList.remove('hidden');
 }
 $('cancelIp').onclick=resetIpForm;
 $('saveIp').onclick=async()=>{
-  if(!$('ipTitle').value.trim())return note('Add a title first');
-  const item={title:$('ipTitle').value.trim(),note:$('ipNote').value.trim(),url:$('ipLink').value.trim()};
-  if(ipEditing===null)data.inProgress.unshift(item);else data.inProgress[ipEditing]=item;
-  try{
-    note('Saving...',1);
-    await saveData((ipEditing===null?'Add in-progress item: ':'Update in-progress item: ')+item.title);
-    renderIpList();resetIpForm();note('Saved');
-  }catch(e){note('Error: '+e.message)}
+if(!$('ipTitle').value.trim())return note('Add a title first');
+const item={title:$('ipTitle').value.trim(),note:$('ipNote').value.trim(),url:$('ipLink').value.trim()};
+if(ipEditing===null)data.inProgress.unshift(item);else data.inProgress[ipEditing]=item;
+try{
+note('Saving...',1);
+await saveData((ipEditing===null?'Add in-progress item: ':'Update in-progress item: ')+item.title);
+renderIpList();resetIpForm();note('Saved');
+}catch(e){note('Error: '+e.message)}
+};
+
+// Blogs
+let blogEditing=null;
+function renderBlogList(){
+const box=$('blogList');box.textContent='';
+if(!data.blogs.length){box.innerHTML='<p class="mute">No blogs yet.</p>';return}
+data.blogs.forEach((x,i)=>{
+const row=document.createElement('div');row.className='item';
+const t=document.createElement('span');t.textContent=x.title+(x.date?'  ('+x.date+')':'');
+const b=document.createElement('span');
+const up=(txt,fn)=>{const btn=document.createElement('button');btn.className='ghost';btn.textContent=txt;btn.onclick=fn;b.append(btn)};
+up('Edit',()=>{blogEditing=i;fillBlogForm(x);scrollTo(0,$('blogFormTitle').offsetTop-20)});
+up('Delete',async()=>{
+if(!confirm('Remove "'+x.title+'"?'))return;
+data.blogs.splice(i,1);
+try{note('Saving...',1);await saveData('Remove blog: '+x.title);renderBlogList();resetBlogForm();note('Removed')}catch(e){note('Error: '+e.message)}
+});
+row.append(t,b);box.append(row);
+});
+}
+function resetBlogForm(){
+blogEditing=null;$('blogTitle').value='';$('blogBody').value='';
+$('blogFormTitle').textContent='New blog';$('cancelBlog').classList.add('hidden');
+}
+function fillBlogForm(x){
+$('blogTitle').value=x.title||'';$('blogBody').value=x.body||'';
+$('blogFormTitle').textContent='Editing blog';$('cancelBlog').classList.remove('hidden');
+}
+$('cancelBlog').onclick=resetBlogForm;
+$('saveBlog').onclick=async()=>{
+if(!$('blogTitle').value.trim())return note('Add a title first');
+const old=blogEditing===null?null:data.blogs[blogEditing];
+const item={
+id:old?.id||Date.now().toString(36),
+title:$('blogTitle').value.trim(),
+body:$('blogBody').value.trim(),
+date:old?.date||new Date().toISOString().slice(0,10)
+};
+if(blogEditing===null)data.blogs.unshift(item);else data.blogs[blogEditing]=item;
+try{
+note('Saving...',1);
+await saveData((blogEditing===null?'Add blog: ':'Update blog: ')+item.title);
+renderBlogList();resetBlogForm();note('Saved. Live in about a minute.');
+}catch(e){note('Error: '+e.message)}
 };
 
 // Projects
 function renderList(){
-  const box=$('list');box.textContent='';
-  if(!data.projects.length){box.innerHTML='<p class="mute">No projects yet.</p>';return}
-  data.projects.forEach((p,i)=>{
-    const row=document.createElement('div');row.className='item';
-    const t=document.createElement('span');t.textContent=p.title;
-    const b=document.createElement('span');
-    const up=(txt,fn)=>{const x=document.createElement('button');x.className='ghost';x.textContent=txt;x.onclick=fn;b.append(x)};
-    up('Edit',()=>{editing=i;draft=structuredClone(p);fillForm();scrollTo(0,document.body.scrollHeight)});
-    up('Delete',async()=>{
-      if(!confirm('Remove "'+p.title+'" from the site?'))return;
-      data.projects.splice(i,1);
-      try{note('Saving...',1);await saveData('Remove project: '+p.title);renderList();note('Removed')}catch(e){note('Error: '+e.message)}
-    });
-    row.append(t,b);box.append(row);
-  });
+const box=$('list');box.textContent='';
+if(!data.projects.length){box.innerHTML='<p class="mute">No projects yet.</p>';return}
+data.projects.forEach((p,i)=>{
+const row=document.createElement('div');row.className='item';
+const t=document.createElement('span');t.textContent=p.title;
+const b=document.createElement('span');
+const up=(txt,fn)=>{const x=document.createElement('button');x.className='ghost';x.textContent=txt;x.onclick=fn;b.append(x)};
+up('Edit',()=>{editing=i;draft=structuredClone(p);fillForm();scrollTo(0,document.body.scrollHeight)});
+up('Delete',async()=>{
+if(!confirm('Remove "'+p.title+'" from the site?'))return;
+data.projects.splice(i,1);
+try{note('Saving...',1);await saveData('Remove project: '+p.title);renderList();note('Removed')}catch(e){note('Error: '+e.message)}
+});
+row.append(t,b);box.append(row);
+});
 }
 function resetForm(){
-  editing=null;draft={id:Date.now().toString(36),media:[]};
-  ['title','desc','tags','plinks'].forEach(k=>$(k).value='');
-  $('cover').value='';$('media').value='';
-  $('formTitle').textContent='Add a project';$('cancelEdit').classList.add('hidden');renderExisting();
+editing=null;draft={id:Date.now().toString(36),media:[]};
+['title','desc','tags','plinks'].forEach(k=>$(k).value='');
+$('cover').value='';$('media').value='';
+$('formTitle').textContent='Add a project';$('cancelEdit').classList.add('hidden');renderExisting();
 }
 function fillForm(){
-  $('title').value=draft.title||'';$('desc').value=draft.description||'';
-  $('tags').value=(draft.tags||[]).join(', ');$('plinks').value=showLinks(draft.links);
-  $('cover').value='';$('media').value='';
-  $('formTitle').textContent='Edit project';$('cancelEdit').classList.remove('hidden');renderExisting();
+$('title').value=draft.title||'';$('desc').value=draft.description||'';
+$('tags').value=(draft.tags||[]).join(', ');$('plinks').value=showLinks(draft.links);
+$('cover').value='';$('media').value='';
+$('formTitle').textContent='Edit project';$('cancelEdit').classList.remove('hidden');renderExisting();
 }
 function renderExisting(){
-  const box=$('existing');box.textContent='';
-  draft.media.forEach((m,i)=>{
-    const row=document.createElement('div');row.className='item';
-    const s=document.createElement('span');s.textContent=m.name||m.src;
-    const x=document.createElement('button');x.className='ghost';x.textContent='Remove';
-    x.onclick=()=>{draft.media.splice(i,1);renderExisting()};
-    row.append(s,x);box.append(row);
-  });
+const box=$('existing');box.textContent='';
+draft.media.forEach((m,i)=>{
+const row=document.createElement('div');row.className='item';
+const s=document.createElement('span');s.textContent=m.name||m.src;
+const x=document.createElement('button');x.className='ghost';x.textContent='Remove';
+x.onclick=()=>{draft.media.splice(i,1);renderExisting()};
+row.append(s,x);box.append(row);
+});
 }
 $('cancelEdit').onclick=resetForm;
 $('saveProject').onclick=async()=>{
-  if(!$('title').value.trim())return note('Add a title first');
-  const btn=$('saveProject');btn.disabled=true;
-  try{
-    Object.assign(draft,{
-      title:$('title').value.trim(),description:$('desc').value.trim(),
-      tags:$('tags').value.split(',').map(s=>s.trim()).filter(Boolean),
-      links:parseLinks($('plinks').value)
-    });
-    const cover=$('cover').files[0];
-    if(cover){note('Uploading cover...',1);draft.cover=await upload(cover)}
-    const files=[...$('media').files];
-    for(let i=0;i<files.length;i++){
-      note(`Uploading file ${i+1} of ${files.length}...`,1);
-      draft.media.push({type:kind(files[i]),src:await upload(files[i]),name:files[i].name});
-    }
-    if(editing===null)data.projects.unshift(draft);else data.projects[editing]=draft;
-    note('Saving...',1);await saveData((editing===null?'Add project: ':'Update project: ')+draft.title);
-    renderList();resetForm();note('Saved. Live in about a minute.');
-  }catch(e){note('Error: '+e.message)}
-  btn.disabled=false;
+if(!$('title').value.trim())return note('Add a title first');
+const btn=$('saveProject');btn.disabled=true;
+try{
+Object.assign(draft,{
+title:$('title').value.trim(),description:$('desc').value.trim(),
+tags:$('tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+links:parseLinks($('plinks').value)
+});
+const cover=$('cover').files[0];
+if(cover){note('Uploading cover...',1);draft.cover=await upload(cover)}
+const files=[...$('media').files];
+for(let i=0;i<files.length;i++){
+note(`Uploading file ${i+1} of ${files.length}...`,1);
+draft.media.push({type:kind(files[i]),src:await upload(files[i]),name:files[i].name});
+}
+if(editing===null)data.projects.unshift(draft);else data.projects[editing]=draft;
+note('Saving...',1);await saveData((editing===null?'Add project: ':'Update project: ')+draft.title);
+renderList();resetForm();note('Saved. Live in about a minute.');
+}catch(e){note('Error: '+e.message)}
+btn.disabled=false;
 };
 </script>
 </body>

@@ -9,9 +9,9 @@
 @media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--mute:#999;--line:#333}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 Georgia,"Times New Roman",serif}
-.layout{max-width:980px;margin:0 auto;padding:56px 20px 96px;display:grid;grid-template-columns:200px 1fr;gap:56px;align-items:start}
+.layout{max-width:1280px;margin:0 auto;padding:56px 20px 96px;display:grid;grid-template-columns:200px 1fr 250px;gap:48px;align-items:start}
 .sidebar{position:sticky;top:40px}
-.sidebar h2{font-size:.95rem;font-family:system-ui,sans-serif;margin:0 0 18px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.sidebar h2,.blogs h2{font-size:.95rem;font-family:system-ui,sans-serif;margin:0 0 18px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .ip-item{margin:0 0 20px}
 .ip-item h3{font-size:1rem;margin:0 0 3px;font-weight:bold}
 .ip-item p{margin:0;font-size:.9rem;color:var(--mute);line-height:1.5}
@@ -23,17 +23,43 @@ main>h2:first-of-type{margin-top:0}
 h3{font-size:1.3rem;margin:0 0 4px}
 a{color:var(--fg)}
 .mute{color:var(--mute)}
-.project{padding:0 0 40px;margin:0 0 40px;border-bottom:1px solid var(--line)}
-.project:last-child{border:0}
-.cover{width:100%;max-height:380px;object-fit:cover;display:block;margin:12px 0}
-.tags{font-size:.9rem;color:var(--mute);margin:0 0 8px}
+.project{border:1px solid var(--line);margin:0;padding:0}
+.project.open{grid-column:1/-1}
+.head{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:16px;cursor:pointer}
+.head h3{margin:0 0 4px}
+.hint{display:block;font:.8rem system-ui,sans-serif;color:var(--mute);margin-top:10px}
+.cover{width:100%;height:150px;object-fit:cover;display:block;margin:12px 0 0}
+.project.open .cover{height:auto;max-height:380px}
+.tags{font-size:.9rem;color:var(--mute);margin:0}
+.teaser{margin:10px 0 0;font-size:.95rem;color:var(--mute);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.project.open .teaser{display:none}
+.body{display:none;padding:0 16px 20px}
+.project.open .body{display:block}
+.body p,.post p{margin:0 0 1em;white-space:pre-line}
+#projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
+.blogs{min-width:0}
+.blog{margin:0 0 20px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.blog:last-child{border:0}
+.blog .head{padding:0}
+.blog h3{font-size:1rem;font-weight:bold;margin:0 0 3px}
+.blog .date{font:.8rem system-ui,sans-serif;color:var(--mute);display:block;margin:0 0 4px}
+.blog .teaser{margin:0;font-size:.9rem}
+.blog.open .teaser{display:none}
+.blog .post{display:none;margin-top:10px;font-size:.95rem;line-height:1.6}
+.blog.open .post{display:block}
+.blog .post p:last-child{margin:0}
 .media{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:14px 0}
 .media img,.media video{width:100%;display:block}
 .row a{margin-right:18px}
 :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+@media(max-width:1020px){
+  .layout{grid-template-columns:200px 1fr}
+  .blogs{grid-column:1/-1}
+}
 @media(max-width:680px){
   .layout{grid-template-columns:1fr;gap:40px;padding:40px 20px 80px}
-  .sidebar{position:static;order:2}
+  .sidebar{position:static;order:3}
+  .blogs{order:2}
   main{order:1}
 }
 </style>
@@ -55,6 +81,10 @@ a{color:var(--fg)}
     <h2 id="linksHead">Links and resources</h2>
     <section id="links"></section>
   </main>
+  <aside class="blogs">
+    <h2>Blogs</h2>
+    <div id="blogs"></div>
+  </aside>
 </div>
 <script>
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a){x==='text'?e.textContent=a[x]:e.setAttribute(x,a[x])}k.flat().filter(Boolean).forEach(c=>e.append(c));return e};
@@ -78,6 +108,17 @@ fetch('data/projects.json?'+Date.now()).then(r=>r.json()).then(d=>{
     ));
   });
 
+  const paras=t=>(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>el('p',{text:x}));
+  const toggle=(card,hint,a,b)=>{
+    const btn=card.querySelector('.head');
+    btn.setAttribute('aria-expanded','false');
+    btn.onclick=()=>{
+      const open=card.classList.toggle('open');
+      btn.setAttribute('aria-expanded',open);
+      if(hint)hint.textContent=open?b:a;
+    };
+  };
+
   const box=document.getElementById('projects');
   if(!(d.projects||[]).length) box.append(el('p',{class:'mute',text:'No projects yet.'}));
   (d.projects||[]).forEach(pr=>{
@@ -87,14 +128,39 @@ fetch('data/projects.json?'+Date.now()).then(r=>r.json()).then(d=>{
       else if(m.type==='video')visual.push(el('video',{src:m.src,controls:'',preload:'metadata'}));
       else files.push(el('a',{href:m.src,target:'_blank',text:m.name||'Download file'}));
     });
-    box.append(el('article',{class:'project'},
-      el('h3',{text:pr.title}),
-      (pr.tags||[]).length?el('p',{class:'tags',text:pr.tags.join(', ')}):null,
-      pr.cover?el('img',{class:'cover',src:pr.cover,alt:pr.title,loading:'lazy'}):null,
-      el('p',{text:pr.description||''}),
-      visual.length?el('div',{class:'media'},visual):null,
-      (pr.links||[]).length||files.length?el('div',{class:'row'},(pr.links||[]).map(link),files):null
-    ));
+    const hint=el('span',{class:'hint',text:'Open'});
+    const card=el('article',{class:'project'},
+      el('button',{class:'head',type:'button'},
+        el('h3',{text:pr.title}),
+        (pr.tags||[]).length?el('p',{class:'tags',text:pr.tags.join(', ')}):null,
+        pr.cover?el('img',{class:'cover',src:pr.cover,alt:pr.title,loading:'lazy'}):null,
+        pr.description?el('p',{class:'teaser',text:pr.description}):null,
+        hint
+      ),
+      el('div',{class:'body'},
+        paras(pr.description),
+        visual.length?el('div',{class:'media'},visual):null,
+        (pr.links||[]).length||files.length?el('div',{class:'row'},(pr.links||[]).map(link),files):null
+      )
+    );
+    toggle(card,hint,'Open','Close');
+    box.append(card);
+  });
+
+  const bb=document.getElementById('blogs');
+  const blogs=d.blogs||[];
+  if(!blogs.length) bb.append(el('p',{class:'mute',text:'Nothing here yet.'}));
+  blogs.forEach(b=>{
+    const card=el('div',{class:'blog'},
+      el('button',{class:'head',type:'button'},
+        el('h3',{text:b.title}),
+        b.date?el('span',{class:'date',text:b.date}):null,
+        b.body?el('p',{class:'teaser',text:b.body}):null
+      ),
+      el('div',{class:'post'},paras(b.body))
+    );
+    toggle(card,null);
+    bb.append(card);
   });
 
   const ls=document.getElementById('links');
