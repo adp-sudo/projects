@@ -26,6 +26,8 @@ button:disabled{opacity:.5;cursor:wait}
 .item span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item button{margin:0 0 0 6px;padding:4px 10px;font-size:.85rem}
 .hidden{display:none}
+.preview{margin-top:20px;padding:16px;border:1px solid var(--line)}
+.preview img{max-width:100%}
 #status{position:fixed;left:0;right:0;bottom:0;padding:10px 20px;background:var(--fg);color:var(--bg);font-size:.9rem}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 </style>
@@ -63,13 +65,20 @@ button:disabled{opacity:.5;cursor:wait}
 <button id="cancelIp" class="ghost hidden">Cancel</button>
 
 <h2>Blogs</h2>
-<p class="mute">Shows in the blog column on the site. Click a blog there to read it in full. Leave a blank line between paragraphs.</p>
+<p class="mute">Each blog gets its own page at /blogs/your-title/ on the site. Write in markdown, or just plain paragraphs with a blank line between them.</p>
 <div id="blogList"></div>
 <label for="blogTitle" id="blogFormTitle">New blog</label>
 <input id="blogTitle" placeholder="Title">
+<label for="blogSub">Small text under the heading (optional)</label><input id="blogSub">
 <label for="blogBody">Text</label><textarea id="blogBody" class="tall"></textarea>
+<p class="mute">Markdown works: # heading, **bold**, *italic*, [text](url), - lists, &gt; quotes, `code`.</p>
+<label for="blogImg">Add pictures to the post</label><input id="blogImg" type="file" accept="image/*" multiple>
+<p class="mute">Pick one or more images. They upload and are inserted wherever your cursor is in the text. Move the line to place a picture in the middle of the post.</p>
+<button id="previewBlog" class="ghost">Preview</button>
 <button id="saveBlog">Save blog</button>
 <button id="cancelBlog" class="ghost hidden">Cancel</button>
+<button id="rebuildBlogs" class="ghost">Rebuild all blog pages</button>
+<div id="blogPreview" class="preview hidden"></div>
 
 <h2>Projects</h2>
 <div id="list"></div>
@@ -88,6 +97,7 @@ button:disabled{opacity:.5;cursor:wait}
 </main>
 <div id="status" class="hidden"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const KEY='site_admin';
@@ -189,6 +199,69 @@ renderIpList();resetIpForm();note('Saved');
 
 // Blogs
 let blogEditing=null;
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slugify=t=>t.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/[\s_]+/g,'-').replace(/-+/g,'-')||'post';
+function uniqueSlug(t,skip){let base=slugify(t),s=base,n=2;while(data.blogs.some((x,i)=>i!==skip&&x.slug===s))s=base+'-'+n++;return s}
+const md=t=>{if(typeof marked==='undefined')throw new Error('Markdown library did not load. Check your connection and reload.');return marked.parse(t||'',{gfm:true})};
+// Post pages live at blogs/<slug>/, so site-relative paths like assets/x.jpg need ../../ in front
+const mdPage=t=>md(t).replace(/(src|href)="(?!https?:|\/|#|mailto:|data:)([^"]*)"/g,'$1="../../$2"');
+const POST_CSS=`:root{--bg:#fff;--fg:#000;--mute:#666;--line:#d8d8d8}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--fg:#fff;--mute:#999;--line:#333}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.7 Georgia,"Times New Roman",serif}
+.wrap{max-width:720px;margin:0 auto;padding:48px 20px 96px}
+.back{font:.9rem system-ui,sans-serif}
+a{color:var(--fg)}
+h1{font-size:2.4rem;line-height:1.15;margin:28px 0 8px}
+.sub{color:var(--mute);margin:0;font-size:1.05rem}
+.date{font:.85rem system-ui,sans-serif;color:var(--mute);margin:6px 0 0}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+article h2{font-size:1.5rem;margin:2em 0 .5em}
+article h3{font-size:1.2rem;margin:1.6em 0 .4em}
+article p{margin:0 0 1.1em}
+article img,article video{max-width:100%;height:auto;display:block;margin:1.6em auto}
+article blockquote{margin:1.2em 0;padding-left:16px;border-left:3px solid var(--line);color:var(--mute)}
+article code{font:.9em ui-monospace,Consolas,monospace;background:rgba(128,128,128,.15);padding:1px 5px}
+article pre{overflow-x:auto;padding:14px;background:rgba(128,128,128,.12);line-height:1.45}
+article pre code{background:none;padding:0}
+article table{border-collapse:collapse;display:block;overflow-x:auto}
+article th,article td{border:1px solid var(--line);padding:6px 10px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:3px}`;
+function buildPost(b){
+return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(b.title)}</title>
+<meta name="description" content="${esc(b.subtitle||'')}">
+<style>
+${POST_CSS}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">&larr; All blogs</a>
+<h1>${esc(b.title)}</h1>
+${b.subtitle?`<p class="sub">${esc(b.subtitle)}</p>`:''}
+${b.date?`<p class="date">${esc(b.date)}</p>`:''}
+<hr>
+<article>
+${mdPage(b.body)}
+</article>
+</div>
+</body>
+</html>
+`}
+async function putFile(path,content,msg){
+let s;const r=await api(path);if(r.ok)s=(await r.json()).sha;
+return put(path,enc(content),msg,s);
+}
+async function delFile(path,msg){
+const r=await api(path);if(!r.ok)return;
+const sha=(await r.json()).sha;
+await api(path,{method:'DELETE',body:JSON.stringify({message:msg,sha,branch:cfg.branch})});
+}
 function renderBlogList(){
 const box=$('blogList');box.textContent='';
 if(!data.blogs.length){box.innerHTML='<p class="mute">No blogs yet.</p>';return}
@@ -201,34 +274,77 @@ up('Edit',()=>{blogEditing=i;fillBlogForm(x);scrollTo(0,$('blogFormTitle').offse
 up('Delete',async()=>{
 if(!confirm('Remove "'+x.title+'"?'))return;
 data.blogs.splice(i,1);
-try{note('Saving...',1);await saveData('Remove blog: '+x.title);renderBlogList();resetBlogForm();note('Removed')}catch(e){note('Error: '+e.message)}
+try{
+note('Saving...',1);
+await saveData('Remove blog: '+x.title);
+if(x.slug)await delFile(`blogs/${x.slug}/index.html`,'Remove blog page: '+x.title);
+renderBlogList();resetBlogForm();note('Removed');
+}catch(e){note('Error: '+e.message)}
 });
 row.append(t,b);box.append(row);
 });
 }
 function resetBlogForm(){
-blogEditing=null;$('blogTitle').value='';$('blogBody').value='';
+blogEditing=null;['blogTitle','blogSub','blogBody'].forEach(k=>$(k).value='');$('blogImg').value='';
+$('blogPreview').classList.add('hidden');
 $('blogFormTitle').textContent='New blog';$('cancelBlog').classList.add('hidden');
 }
 function fillBlogForm(x){
-$('blogTitle').value=x.title||'';$('blogBody').value=x.body||'';
+$('blogTitle').value=x.title||'';$('blogSub').value=x.subtitle||'';$('blogBody').value=x.body||'';
 $('blogFormTitle').textContent='Editing blog';$('cancelBlog').classList.remove('hidden');
 }
 $('cancelBlog').onclick=resetBlogForm;
+$('previewBlog').onclick=()=>{
+try{const p=$('blogPreview');p.innerHTML=md($('blogBody').value);p.classList.toggle('hidden',false)}catch(e){note(e.message)}
+};
+$('blogImg').onchange=async()=>{
+const files=[...$('blogImg').files];if(!files.length)return;
+const ta=$('blogBody');let at=ta.selectionStart??ta.value.length;
+try{
+for(let i=0;i<files.length;i++){
+note(`Uploading picture ${i+1} of ${files.length}...`,1);
+const path=await upload(files[i]);
+const alt=files[i].name.replace(/\.[^.]+$/,'').replace(/[\[\]]/g,'');
+const ins=`\n\n![${alt}](${path})\n\n`;
+ta.value=ta.value.slice(0,at)+ins+ta.value.slice(at);at+=ins.length;
+}
+ta.focus();ta.setSelectionRange(at,at);$('blogImg').value='';note('Pictures added to the text');
+}catch(e){note('Error: '+e.message)}
+};
 $('saveBlog').onclick=async()=>{
 if(!$('blogTitle').value.trim())return note('Add a title first');
+const btn=$('saveBlog');btn.disabled=true;
 const old=blogEditing===null?null:data.blogs[blogEditing];
+const title=$('blogTitle').value.trim();
 const item={
 id:old?.id||Date.now().toString(36),
-title:$('blogTitle').value.trim(),
+slug:old?.slug||uniqueSlug(title,blogEditing),
+title,
+subtitle:$('blogSub').value.trim(),
 body:$('blogBody').value.trim(),
 date:old?.date||new Date().toISOString().slice(0,10)
 };
-if(blogEditing===null)data.blogs.unshift(item);else data.blogs[blogEditing]=item;
 try{
+const html=buildPost(item);
 note('Saving...',1);
-await saveData((blogEditing===null?'Add blog: ':'Update blog: ')+item.title);
+await putFile(`blogs/${item.slug}/index.html`,html,(old?'Update':'Add')+' blog page: '+title);
+if(blogEditing===null)data.blogs.unshift(item);else data.blogs[blogEditing]=item;
+await saveData((old?'Update blog: ':'Add blog: ')+title);
 renderBlogList();resetBlogForm();note('Saved. Live in about a minute.');
+}catch(e){note('Error: '+e.message)}
+btn.disabled=false;
+};
+$('rebuildBlogs').onclick=async()=>{
+if(!data.blogs.length)return note('No blogs to rebuild');
+try{
+let changed=false;
+data.blogs.forEach((x,i)=>{if(!x.slug){x.slug=uniqueSlug(x.title,i);changed=true}});
+for(let i=0;i<data.blogs.length;i++){
+note(`Rebuilding ${i+1} of ${data.blogs.length}...`,1);
+await putFile(`blogs/${data.blogs[i].slug}/index.html`,buildPost(data.blogs[i]),'Rebuild blog page: '+data.blogs[i].title);
+}
+if(changed)await saveData('Add blog slugs');
+note('All blog pages rebuilt');
 }catch(e){note('Error: '+e.message)}
 };
 
